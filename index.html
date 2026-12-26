@@ -6,10 +6,10 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
-<title>The Grandmaster v4 — Yaar Manasula Yaaru</title>
+<title>The Grandmaster v5 — Yaar Manasula Yaaru</title>
 <style>
   :root {
-    --bg: #080d1a;
+    --bg: #070b14;
     --card: #111827;
     --border: #263248;
     --gold: #f59e0b;
@@ -32,14 +32,14 @@
   }
   .container {
     width: 100%;
-    max-width: 660px;
+    max-width: 680px;
     background: var(--card);
     border: 1px solid var(--border);
     border-radius: 16px;
     padding: 28px;
-    box-shadow: 0 24px 36px rgba(0, 0, 0, 0.5);
+    box-shadow: 0 24px 36px rgba(0, 0, 0, 0.55);
   }
-  header { text-align: center; margin-bottom: 22px; }
+  header { text-align: center; margin-bottom: 20px; }
   .badge {
     display: inline-block;
     background: rgba(245, 158, 11, 0.15);
@@ -56,7 +56,7 @@
   h1 { font-size: 1.9rem; letter-spacing: 0.03em; color: var(--gold); margin-bottom: 6px; }
   .subtitle { color: var(--muted); font-size: 0.95rem; line-height: 1.5; }
   .screen { display: none; }
-  .screen.active { display: block; animation: fadeIn 0.22s ease; }
+  .screen.active { display: block; animation: fadeIn 0.2s ease; }
   @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
 
   .btn {
@@ -75,7 +75,7 @@
     color: #fff;
   }
   .btn:disabled { opacity: 0.5; cursor: not-allowed; }
-  .btn-primary { background: var(--gold); color: #080d1a; }
+  .btn-primary { background: var(--gold); color: #070b14; }
   .btn-primary:hover:not(:disabled) { background: var(--gold-hover); }
   .btn-secondary { background: #263248; color: var(--text); margin-top: 10px; }
   .btn-secondary:hover:not(:disabled) { background: #374766; }
@@ -93,7 +93,7 @@
     display: flex;
     justify-content: space-between;
     align-items: center;
-    background: rgba(8, 13, 26, 0.75);
+    background: rgba(7, 11, 20, 0.8);
     padding: 10px 14px;
     border-radius: 10px;
     font-size: 0.85rem;
@@ -119,23 +119,52 @@
   }
 
   .question-box {
-    background: rgba(8, 13, 26, 0.65);
+    background: rgba(7, 11, 20, 0.7);
     border: 1px solid var(--border);
     border-radius: 12px;
     padding: 28px 20px;
     text-align: center;
     min-height: 120px;
     display: flex;
+    flex-direction: column;
     align-items: center;
     justify-content: center;
+    gap: 8px;
+  }
+  .q-branch-tag {
+    font-size: 0.72rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--gold);
+    opacity: 0.85;
+  }
+  .q-main-text {
     font-size: 1.25rem;
     font-weight: 600;
     line-height: 1.45;
   }
+
+  .live-panel {
+    margin-top: 14px;
+    background: rgba(7, 11, 20, 0.55);
+    border: 1px solid rgba(38, 50, 72, 0.8);
+    border-radius: 10px;
+    padding: 10px 14px;
+    font-size: 0.8rem;
+    color: var(--muted);
+  }
+  .live-panel-title {
+    font-weight: 700;
+    color: #cbd5e1;
+    margin-bottom: 4px;
+    display: flex;
+    justify-content: space-between;
+  }
+
   .controls-row {
     display: flex;
     justify-content: space-between;
-    margin-top: 18px;
+    margin-top: 16px;
     padding-top: 14px;
     border-top: 1px solid var(--border);
   }
@@ -166,15 +195,15 @@
 
 <div class="container">
   <header>
-    <div class="badge">Yaar Manasula Yaaru · Deep 20-Q Engine v4.0</div>
+    <div class="badge">Yaar Manasula Yaaru · True Branching Engine v5.0</div>
     <h1>THE GRANDMASTER</h1>
-    <p class="subtitle">Think of any famous real person. I will ask patient, step-by-step questions until I narrow down to the exact match.</p>
+    <p class="subtitle">Think of any famous real person. Every answer strictly eliminates non-matching candidates and branches into tailored questions.</p>
   </header>
 
   <!-- START SCREEN -->
   <div id="screen-start" class="screen active">
     <p class="subtitle" style="margin-bottom: 20px; text-align: center;">
-      Pick an actor, cricketer, footballer, politician, musician, scientist, or historical icon — Indian or global.
+      Choose an actor, cricketer, footballer, politician, musician, scientist, entrepreneur, or historical figure.
     </p>
     <button id="btn-play-starter" class="btn btn-primary">Play Instantly (Curated Set)</button>
     <button id="btn-load-wiki" class="btn btn-secondary">Load Live Wikidata Celebrities</button>
@@ -185,10 +214,13 @@
   <div id="screen-game" class="screen">
     <div class="stats-bar">
       <span>QUESTION <strong id="q-num">1</strong> / 20</span>
-      <span>Exact Matches: <strong id="pool-count">—</strong> · Certainty: <strong id="top-conf">—</strong></span>
+      <span>Remaining Pool: <strong id="pool-count">—</strong></span>
     </div>
     <div class="context-pills" id="context-pills"></div>
-    <div class="question-box" id="question-text">Thinking...</div>
+    <div class="question-box">
+      <div class="q-branch-tag" id="q-branch-tag">Deduction Stage</div>
+      <div class="q-main-text" id="question-text">Thinking...</div>
+    </div>
     <div class="btn-grid">
       <button class="btn btn-yes" onclick="submitAnswer(1.0)">Yes</button>
       <button class="btn btn-no" onclick="submitAnswer(-1.0)">No</button>
@@ -196,6 +228,15 @@
       <button class="btn btn-prob-no" onclick="submitAnswer(-0.5)">Probably No</button>
       <button class="btn btn-unknown" onclick="submitAnswer(0)">Don't Know / Not Sure</button>
     </div>
+
+    <div class="live-panel">
+      <div class="live-panel-title">
+        <span>Active Candidate Pool</span>
+        <span id="pool-badge">0 remaining</span>
+      </div>
+      <div id="pool-preview">...</div>
+    </div>
+
     <div class="controls-row">
       <button class="link-btn" id="btn-back" onclick="goBack()">← Back</button>
       <button class="link-btn" onclick="resetGame()">Restart</button>
@@ -224,203 +265,96 @@
   </div>
 </div>
 
-<footer>THE GRANDMASTER · YAAR MANASULA YAARU · ENGINE v4.0</footer>
+<footer>THE GRANDMASTER · YAAR MANASULA YAARU · ENGINE v5.0</footer>
 
 <script>
-// Comprehensive 24-attribute matrix so even very similar personalities can be uniquely separated
+// Clean, mutually exclusive & explicitly tagged attributes (0 = strictly false, 1 = strictly true)
 const STARTER_PEOPLE = [
-  { name: "Rajinikanth", desc: "Superstar of Indian & Tamil cinema", f: { alive: 1, male: 1, indian: 1, south_indian: 1, tamil_cinema: 1, bollywood: 0, hollywood: 0, cinema: 1, music: 0, sport: 0, cricket: 0, football: 0, politics: 0, party_founder: 0, science: 0, tech_biz: 0, us_europe: 0, born_after_1980: 0, awards: 1, film_director: 0, playback_singer: 0, olympic_medalist: 0, world_cup_winner: 0, head_of_state: 0 } },
-  { name: "Kamal Haasan", desc: "Veteran Indian actor, filmmaker & MNM founder", f: { alive: 1, male: 1, indian: 1, south_indian: 1, tamil_cinema: 1, bollywood: 1, hollywood: 0, cinema: 1, music: 0, sport: 0, cricket: 0, football: 0, politics: 1, party_founder: 1, science: 0, tech_biz: 0, us_europe: 0, born_after_1980: 0, awards: 1, film_director: 1, playback_singer: 1, olympic_medalist: 0, world_cup_winner: 0, head_of_state: 0 } },
-  { name: "Thalapathy Vijay", desc: "Tamil cinema star & TVK political founder", f: { alive: 1, male: 1, indian: 1, south_indian: 1, tamil_cinema: 1, bollywood: 0, hollywood: 0, cinema: 1, music: 0, sport: 0, cricket: 0, football: 0, politics: 1, party_founder: 1, science: 0, tech_biz: 0, us_europe: 0, born_after_1980: 0, awards: 0, film_director: 0, playback_singer: 1, olympic_medalist: 0, world_cup_winner: 0, head_of_state: 0 } },
-  { name: "Ajith Kumar", desc: "Tamil actor & professional motorsport racer", f: { alive: 1, male: 1, indian: 1, south_indian: 1, tamil_cinema: 1, bollywood: 0, hollywood: 0, cinema: 1, music: 0, sport: 1, cricket: 0, football: 0, politics: 0, party_founder: 0, science: 0, tech_biz: 0, us_europe: 0, born_after_1980: 0, awards: 0, film_director: 0, playback_singer: 0, olympic_medalist: 0, world_cup_winner: 0, head_of_state: 0 } },
-  { name: "Dhanush", desc: "National Award-winning Tamil actor & singer", f: { alive: 1, male: 1, indian: 1, south_indian: 1, tamil_cinema: 1, bollywood: 1, hollywood: 1, cinema: 1, music: 1, sport: 0, cricket: 0, football: 0, politics: 0, party_founder: 0, science: 0, tech_biz: 0, us_europe: 0, born_after_1980: 1, awards: 1, film_director: 1, playback_singer: 1, olympic_medalist: 0, world_cup_winner: 0, head_of_state: 0 } },
-  { name: "Suriya", desc: "Tamil cinema actor & Agaram Foundation founder", f: { alive: 1, male: 1, indian: 1, south_indian: 1, tamil_cinema: 1, bollywood: 0, hollywood: 0, cinema: 1, music: 0, sport: 0, cricket: 0, football: 0, politics: 0, party_founder: 0, science: 0, tech_biz: 0, us_europe: 0, born_after_1980: 0, awards: 1, film_director: 0, playback_singer: 0, olympic_medalist: 0, world_cup_winner: 0, head_of_state: 0 } },
-  { name: "A. R. Rahman", desc: "Oscar-winning Indian composer & singer", f: { alive: 1, male: 1, indian: 1, south_indian: 1, tamil_cinema: 1, bollywood: 1, hollywood: 1, cinema: 1, music: 1, sport: 0, cricket: 0, football: 0, politics: 0, party_founder: 0, science: 0, tech_biz: 0, us_europe: 0, born_after_1980: 0, awards: 1, film_director: 0, playback_singer: 1, olympic_medalist: 0, world_cup_winner: 0, head_of_state: 0 } },
-  { name: "Ilaiyaraaja", desc: "Legendary Indian film composer (Isaignani)", f: { alive: 1, male: 1, indian: 1, south_indian: 1, tamil_cinema: 1, bollywood: 0, hollywood: 0, cinema: 1, music: 1, sport: 0, cricket: 0, football: 0, politics: 1, party_founder: 0, science: 0, tech_biz: 0, us_europe: 0, born_after_1980: 0, awards: 1, film_director: 0, playback_singer: 1, olympic_medalist: 0, world_cup_winner: 0, head_of_state: 0 } },
-  { name: "S. S. Rajamouli", desc: "Indian film director (Baahubali, RRR)", f: { alive: 1, male: 1, indian: 1, south_indian: 1, tamil_cinema: 0, bollywood: 0, hollywood: 0, cinema: 1, music: 0, sport: 0, cricket: 0, football: 0, politics: 0, party_founder: 0, science: 0, tech_biz: 0, us_europe: 0, born_after_1980: 0, awards: 1, film_director: 1, playback_singer: 0, olympic_medalist: 0, world_cup_winner: 0, head_of_state: 0 } },
-  { name: "Nayanthara", desc: "South Indian cinema actress (Lady Superstar)", f: { alive: 1, male: 0, indian: 1, south_indian: 1, tamil_cinema: 1, bollywood: 1, hollywood: 0, cinema: 1, music: 0, sport: 0, cricket: 0, football: 0, politics: 0, party_founder: 0, science: 0, tech_biz: 0, us_europe: 0, born_after_1980: 1, awards: 0, film_director: 0, playback_singer: 0, olympic_medalist: 0, world_cup_winner: 0, head_of_state: 0 } },
-  { name: "A. P. J. Abdul Kalam", desc: "Missile Man of India & former President", f: { alive: 0, male: 1, indian: 1, south_indian: 1, tamil_cinema: 0, bollywood: 0, hollywood: 0, cinema: 0, music: 0, sport: 0, cricket: 0, football: 0, politics: 1, party_founder: 0, science: 1, tech_biz: 0, us_europe: 0, born_after_1980: 0, awards: 1, film_director: 0, playback_singer: 0, olympic_medalist: 0, world_cup_winner: 0, head_of_state: 1 } },
-  { name: "C. V. Raman", desc: "Nobel Prize-winning Indian physicist", f: { alive: 0, male: 1, indian: 1, south_indian: 1, tamil_cinema: 0, bollywood: 0, hollywood: 0, cinema: 0, music: 0, sport: 0, cricket: 0, football: 0, politics: 0, party_founder: 0, science: 1, tech_biz: 0, us_europe: 0, born_after_1980: 0, awards: 1, film_director: 0, playback_singer: 0, olympic_medalist: 0, world_cup_winner: 0, head_of_state: 0 } },
-  { name: "J. Jayalalithaa", desc: "Former Chief Minister of Tamil Nadu & actress", f: { alive: 0, male: 0, indian: 1, south_indian: 1, tamil_cinema: 1, bollywood: 0, hollywood: 0, cinema: 1, music: 0, sport: 0, cricket: 0, football: 0, politics: 1, party_founder: 0, science: 0, tech_biz: 0, us_europe: 0, born_after_1980: 0, awards: 0, film_director: 0, playback_singer: 0, olympic_medalist: 0, world_cup_winner: 0, head_of_state: 0 } },
-  { name: "M. S. Dhoni", desc: "World Cup-winning Indian cricket captain & CSK icon", f: { alive: 1, male: 1, indian: 1, south_indian: 0, tamil_cinema: 0, bollywood: 0, hollywood: 0, cinema: 0, music: 0, sport: 1, cricket: 1, football: 0, politics: 0, party_founder: 0, science: 0, tech_biz: 0, us_europe: 0, born_after_1980: 1, awards: 1, film_director: 0, playback_singer: 0, olympic_medalist: 0, world_cup_winner: 1, head_of_state: 0 } },
-  { name: "Sachin Tendulkar", desc: "Indian cricket legend (Master Blaster)", f: { alive: 1, male: 1, indian: 1, south_indian: 0, tamil_cinema: 0, bollywood: 0, hollywood: 0, cinema: 0, music: 0, sport: 1, cricket: 1, football: 0, politics: 1, party_founder: 0, science: 0, tech_biz: 0, us_europe: 0, born_after_1980: 0, awards: 1, film_director: 0, playback_singer: 0, olympic_medalist: 0, world_cup_winner: 1, head_of_state: 0 } },
-  { name: "Virat Kohli", desc: "Modern Indian cricket batting superstar", f: { alive: 1, male: 1, indian: 1, south_indian: 0, tamil_cinema: 0, bollywood: 0, hollywood: 0, cinema: 0, music: 0, sport: 1, cricket: 1, football: 0, politics: 0, party_founder: 0, science: 0, tech_biz: 0, us_europe: 0, born_after_1980: 1, awards: 1, film_director: 0, playback_singer: 0, olympic_medalist: 0, world_cup_winner: 1, head_of_state: 0 } },
-  { name: "P. V. Sindhu", desc: "Olympic medal-winning Indian badminton player", f: { alive: 1, male: 0, indian: 1, south_indian: 1, tamil_cinema: 0, bollywood: 0, hollywood: 0, cinema: 0, music: 0, sport: 1, cricket: 0, football: 0, politics: 0, party_founder: 0, science: 0, tech_biz: 0, us_europe: 0, born_after_1980: 1, awards: 1, film_director: 0, playback_singer: 0, olympic_medalist: 1, world_cup_winner: 0, head_of_state: 0 } },
-  { name: "Shah Rukh Khan", desc: "Bollywood superstar (King Khan)", f: { alive: 1, male: 1, indian: 1, south_indian: 0, tamil_cinema: 0, bollywood: 1, hollywood: 0, cinema: 1, music: 0, sport: 0, cricket: 0, football: 0, politics: 0, party_founder: 0, science: 0, tech_biz: 0, us_europe: 0, born_after_1980: 0, awards: 1, film_director: 0, playback_singer: 0, olympic_medalist: 0, world_cup_winner: 0, head_of_state: 0 } },
-  { name: "Amitabh Bachchan", desc: "Legendary Bollywood actor", f: { alive: 1, male: 1, indian: 1, south_indian: 0, tamil_cinema: 0, bollywood: 1, hollywood: 0, cinema: 1, music: 0, sport: 0, cricket: 0, football: 0, politics: 1, party_founder: 0, science: 0, tech_biz: 0, us_europe: 0, born_after_1980: 0, awards: 1, film_director: 0, playback_singer: 0, olympic_medalist: 0, world_cup_winner: 0, head_of_state: 0 } },
-  { name: "Deepika Padukone", desc: "Indian film actress & global icon", f: { alive: 1, male: 0, indian: 1, south_indian: 1, tamil_cinema: 0, bollywood: 1, hollywood: 1, cinema: 1, music: 0, sport: 0, cricket: 0, football: 0, politics: 0, party_founder: 0, science: 0, tech_biz: 0, us_europe: 0, born_after_1980: 1, awards: 0, film_director: 0, playback_singer: 0, olympic_medalist: 0, world_cup_winner: 0, head_of_state: 0 } },
-  { name: "Narendra Modi", desc: "Prime Minister of India", f: { alive: 1, male: 1, indian: 1, south_indian: 0, tamil_cinema: 0, bollywood: 0, hollywood: 0, cinema: 0, music: 0, sport: 0, cricket: 0, football: 0, politics: 1, party_founder: 0, science: 0, tech_biz: 0, us_europe: 0, born_after_1980: 0, awards: 0, film_director: 0, playback_singer: 0, olympic_medalist: 0, world_cup_winner: 0, head_of_state: 1 } },
-  { name: "Mahatma Gandhi", desc: "Leader of the Indian independence movement", f: { alive: 0, male: 1, indian: 1, south_indian: 0, tamil_cinema: 0, bollywood: 0, hollywood: 0, cinema: 0, music: 0, sport: 0, cricket: 0, football: 0, politics: 1, party_founder: 0, science: 0, tech_biz: 0, us_europe: 0, born_after_1980: 0, awards: 0, film_director: 0, playback_singer: 0, olympic_medalist: 0, world_cup_winner: 0, head_of_state: 0 } },
-  { name: "Sundar Pichai", desc: "Indian-born CEO of Google & Alphabet", f: { alive: 1, male: 1, indian: 1, south_indian: 1, tamil_cinema: 0, bollywood: 0, hollywood: 0, cinema: 0, music: 0, sport: 0, cricket: 0, football: 0, politics: 0, party_founder: 0, science: 1, tech_biz: 1, us_europe: 1, born_after_1980: 0, awards: 0, film_director: 0, playback_singer: 0, olympic_medalist: 0, world_cup_winner: 0, head_of_state: 0 } },
-  { name: "Elon Musk", desc: "Tech entrepreneur (Tesla, SpaceX, X)", f: { alive: 1, male: 1, indian: 0, south_indian: 0, tamil_cinema: 0, bollywood: 0, hollywood: 0, cinema: 0, music: 0, sport: 0, cricket: 0, football: 0, politics: 0, party_founder: 0, science: 1, tech_biz: 1, us_europe: 1, born_after_1980: 0, awards: 0, film_director: 0, playback_singer: 0, olympic_medalist: 0, world_cup_winner: 0, head_of_state: 0 } },
-  { name: "Bill Gates", desc: "Co-founder of Microsoft & philanthropist", f: { alive: 1, male: 1, indian: 0, south_indian: 0, tamil_cinema: 0, bollywood: 0, hollywood: 0, cinema: 0, music: 0, sport: 0, cricket: 0, football: 0, politics: 0, party_founder: 0, science: 1, tech_biz: 1, us_europe: 1, born_after_1980: 0, awards: 0, film_director: 0, playback_singer: 0, olympic_medalist: 0, world_cup_winner: 0, head_of_state: 0 } },
-  { name: "Albert Einstein", desc: "Theoretical physicist who developed relativity", f: { alive: 0, male: 1, indian: 0, south_indian: 0, tamil_cinema: 0, bollywood: 0, hollywood: 0, cinema: 0, music: 0, sport: 0, cricket: 0, football: 0, politics: 0, party_founder: 0, science: 1, tech_biz: 0, us_europe: 1, born_after_1980: 0, awards: 1, film_director: 0, playback_singer: 0, olympic_medalist: 0, world_cup_winner: 0, head_of_state: 0 } },
-  { name: "Isaac Newton", desc: "English mathematician & physicist (laws of motion)", f: { alive: 0, male: 1, indian: 0, south_indian: 0, tamil_cinema: 0, bollywood: 0, hollywood: 0, cinema: 0, music: 0, sport: 0, cricket: 0, football: 0, politics: 0, party_founder: 0, science: 1, tech_biz: 0, us_europe: 1, born_after_1980: 0, awards: 0, film_director: 0, playback_singer: 0, olympic_medalist: 0, world_cup_winner: 0, head_of_state: 0 } },
-  { name: "Cristiano Ronaldo", desc: "Portuguese football superstar", f: { alive: 1, male: 1, indian: 0, south_indian: 0, tamil_cinema: 0, bollywood: 0, hollywood: 0, cinema: 0, music: 0, sport: 1, cricket: 0, football: 1, politics: 0, party_founder: 0, science: 0, tech_biz: 0, us_europe: 1, born_after_1980: 1, awards: 1, film_director: 0, playback_singer: 0, olympic_medalist: 0, world_cup_winner: 0, head_of_state: 0 } },
-  { name: "Lionel Messi", desc: "Argentine World Cup-winning footballer", f: { alive: 1, male: 1, indian: 0, south_indian: 0, tamil_cinema: 0, bollywood: 0, hollywood: 0, cinema: 0, music: 0, sport: 1, cricket: 0, football: 1, politics: 0, party_founder: 0, science: 0, tech_biz: 0, us_europe: 0, born_after_1980: 1, awards: 1, film_director: 0, playback_singer: 0, olympic_medalist: 0, world_cup_winner: 1, head_of_state: 0 } },
-  { name: "Usain Bolt", desc: "Jamaican Olympic sprint legend", f: { alive: 1, male: 1, indian: 0, south_indian: 0, tamil_cinema: 0, bollywood: 0, hollywood: 0, cinema: 0, music: 0, sport: 1, cricket: 0, football: 0, politics: 0, party_founder: 0, science: 0, tech_biz: 0, us_europe: 0, born_after_1980: 1, awards: 1, film_director: 0, playback_singer: 0, olympic_medalist: 1, world_cup_winner: 0, head_of_state: 0 } },
-  { name: "Taylor Swift", desc: "American singer-songwriter & pop icon", f: { alive: 1, male: 0, indian: 0, south_indian: 0, tamil_cinema: 0, bollywood: 0, hollywood: 0, cinema: 0, music: 1, sport: 0, cricket: 0, football: 0, politics: 0, party_founder: 0, science: 0, tech_biz: 0, us_europe: 1, born_after_1980: 1, awards: 1, film_director: 0, playback_singer: 0, olympic_medalist: 0, world_cup_winner: 0, head_of_state: 0 } },
-  { name: "Michael Jackson", desc: "American singer & King of Pop", f: { alive: 0, male: 1, indian: 0, south_indian: 0, tamil_cinema: 0, bollywood: 0, hollywood: 0, cinema: 0, music: 1, sport: 0, cricket: 0, football: 0, politics: 0, party_founder: 0, science: 0, tech_biz: 0, us_europe: 1, born_after_1980: 0, awards: 1, film_director: 0, playback_singer: 0, olympic_medalist: 0, world_cup_winner: 0, head_of_state: 0 } },
-  { name: "Leonardo DiCaprio", desc: "Oscar-winning Hollywood actor", f: { alive: 1, male: 1, indian: 0, south_indian: 0, tamil_cinema: 0, bollywood: 0, hollywood: 1, cinema: 1, music: 0, sport: 0, cricket: 0, football: 0, politics: 0, party_founder: 0, science: 0, tech_biz: 0, us_europe: 1, born_after_1980: 0, awards: 1, film_director: 0, playback_singer: 0, olympic_medalist: 0, world_cup_winner: 0, head_of_state: 0 } },
-  { name: "Tom Cruise", desc: "Hollywood action superstar (Mission: Impossible)", f: { alive: 1, male: 1, indian: 0, south_indian: 0, tamil_cinema: 0, bollywood: 0, hollywood: 1, cinema: 1, music: 0, sport: 0, cricket: 0, football: 0, politics: 0, party_founder: 0, science: 0, tech_biz: 0, us_europe: 1, born_after_1980: 0, awards: 0, film_director: 0, playback_singer: 0, olympic_medalist: 0, world_cup_winner: 0, head_of_state: 0 } },
-  { name: "Queen Elizabeth II", desc: "Longest-reigning British monarch", f: { alive: 0, male: 0, indian: 0, south_indian: 0, tamil_cinema: 0, bollywood: 0, hollywood: 0, cinema: 0, music: 0, sport: 0, cricket: 0, football: 0, politics: 1, party_founder: 0, science: 0, tech_biz: 0, us_europe: 1, born_after_1980: 0, awards: 0, film_director: 0, playback_singer: 0, olympic_medalist: 0, world_cup_winner: 0, head_of_state: 1 } },
-  { name: "Barack Obama", desc: "44th President of the United States", f: { alive: 1, male: 1, indian: 0, south_indian: 0, tamil_cinema: 0, bollywood: 0, hollywood: 0, cinema: 0, music: 0, sport: 0, cricket: 0, football: 0, politics: 1, party_founder: 0, science: 0, tech_biz: 0, us_europe: 1, born_after_1980: 0, awards: 1, film_director: 0, playback_singer: 0, olympic_medalist: 0, world_cup_winner: 0, head_of_state: 1 } },
-  { name: "Nelson Mandela", desc: "Anti-apartheid leader & former South African President", f: { alive: 0, male: 1, indian: 0, south_indian: 0, tamil_cinema: 0, bollywood: 0, hollywood: 0, cinema: 0, music: 0, sport: 0, cricket: 0, football: 0, politics: 1, party_founder: 0, science: 0, tech_biz: 0, us_europe: 0, born_after_1980: 0, awards: 1, film_director: 0, playback_singer: 0, olympic_medalist: 0, world_cup_winner: 0, head_of_state: 1 } }
+  // INDIAN — TAMIL / SOUTH CINEMA
+  { name: "Rajinikanth", desc: "Superstar of Indian & Tamil cinema", f: { alive: 1, male: 1, indian: 1, us_based: 0, europe_based: 0, south_indian: 1, tamil_cinema: 1, bollywood: 0, hollywood: 0, cinema: 1, music: 0, sport: 0, cricket: 0, football: 0, politics: 0, party_founder: 0, science_tech: 0, tech_ceo: 0, born_after_1980: 0, film_director: 0, playback_singer: 0, head_of_state: 0, action_star: 1, oscar_nobel: 0 } },
+  { name: "Kamal Haasan", desc: "Veteran Indian actor, filmmaker & MNM founder", f: { alive: 1, male: 1, indian: 1, us_based: 0, europe_based: 0, south_indian: 1, tamil_cinema: 1, bollywood: 1, hollywood: 0, cinema: 1, music: 0, sport: 0, cricket: 0, football: 0, politics: 1, party_founder: 1, science_tech: 0, tech_ceo: 0, born_after_1980: 0, film_director: 1, playback_singer: 1, head_of_state: 0, action_star: 0, oscar_nobel: 0 } },
+  { name: "Thalapathy Vijay", desc: "Tamil cinema star & TVK political founder", f: { alive: 1, male: 1, indian: 1, us_based: 0, europe_based: 0, south_indian: 1, tamil_cinema: 1, bollywood: 0, hollywood: 0, cinema: 1, music: 0, sport: 0, cricket: 0, football: 0, politics: 1, party_founder: 1, science_tech: 0, tech_ceo: 0, born_after_1980: 0, film_director: 0, playback_singer: 1, head_of_state: 0, action_star: 1, oscar_nobel: 0 } },
+  { name: "Ajith Kumar", desc: "Tamil actor & professional motorsport racer", f: { alive: 1, male: 1, indian: 1, us_based: 0, europe_based: 0, south_indian: 1, tamil_cinema: 1, bollywood: 0, hollywood: 0, cinema: 1, music: 0, sport: 1, cricket: 0, football: 0, politics: 0, party_founder: 0, science_tech: 0, tech_ceo: 0, born_after_1980: 0, film_director: 0, playback_singer: 0, head_of_state: 0, action_star: 1, oscar_nobel: 0 } },
+  { name: "Dhanush", desc: "National Award-winning Tamil actor & singer", f: { alive: 1, male: 1, indian: 1, us_based: 0, europe_based: 0, south_indian: 1, tamil_cinema: 1, bollywood: 1, hollywood: 1, cinema: 1, music: 1, sport: 0, cricket: 0, football: 0, politics: 0, party_founder: 0, science_tech: 0, tech_ceo: 0, born_after_1980: 1, film_director: 1, playback_singer: 1, head_of_state: 0, action_star: 0, oscar_nobel: 0 } },
+  { name: "Suriya", desc: "Tamil cinema actor & Agaram Foundation founder", f: { alive: 1, male: 1, indian: 1, us_based: 0, europe_based: 0, south_indian: 1, tamil_cinema: 1, bollywood: 0, hollywood: 0, cinema: 1, music: 0, sport: 0, cricket: 0, football: 0, politics: 0, party_founder: 0, science_tech: 0, tech_ceo: 0, born_after_1980: 0, film_director: 0, playback_singer: 0, head_of_state: 0, action_star: 1, oscar_nobel: 0 } },
+  { name: "A. R. Rahman", desc: "Oscar-winning Indian composer & singer", f: { alive: 1, male: 1, indian: 1, us_based: 0, europe_based: 0, south_indian: 1, tamil_cinema: 1, bollywood: 1, hollywood: 1, cinema: 1, music: 1, sport: 0, cricket: 0, football: 0, politics: 0, party_founder: 0, science_tech: 0, tech_ceo: 0, born_after_1980: 0, film_director: 0, playback_singer: 1, head_of_state: 0, action_star: 0, oscar_nobel: 1 } },
+  { name: "Ilaiyaraaja", desc: "Legendary Indian film composer (Isaignani)", f: { alive: 1, male: 1, indian: 1, us_based: 0, europe_based: 0, south_indian: 1, tamil_cinema: 1, bollywood: 0, hollywood: 0, cinema: 1, music: 1, sport: 0, cricket: 0, football: 0, politics: 1, party_founder: 0, science_tech: 0, tech_ceo: 0, born_after_1980: 0, film_director: 0, playback_singer: 1, head_of_state: 0, action_star: 0, oscar_nobel: 0 } },
+  { name: "S. S. Rajamouli", desc: "Indian film director (Baahubali, RRR)", f: { alive: 1, male: 1, indian: 1, us_based: 0, europe_based: 0, south_indian: 1, tamil_cinema: 0, bollywood: 0, hollywood: 0, cinema: 1, music: 0, sport: 0, cricket: 0, football: 0, politics: 0, party_founder: 0, science_tech: 0, tech_ceo: 0, born_after_1980: 0, film_director: 1, playback_singer: 0, head_of_state: 0, action_star: 0, oscar_nobel: 0 } },
+  { name: "Nayanthara", desc: "South Indian cinema actress (Lady Superstar)", f: { alive: 1, male: 0, indian: 1, us_based: 0, europe_based: 0, south_indian: 1, tamil_cinema: 1, bollywood: 1, hollywood: 0, cinema: 1, music: 0, sport: 0, cricket: 0, football: 0, politics: 0, party_founder: 0, science_tech: 0, tech_ceo: 0, born_after_1980: 1, film_director: 0, playback_singer: 0, head_of_state: 0, action_star: 0, oscar_nobel: 0 } },
+
+  // INDIAN — SCIENCE, POLITICS, SPORTS, BOLLYWOOD
+  { name: "A. P. J. Abdul Kalam", desc: "Missile Man of India & former President", f: { alive: 0, male: 1, indian: 1, us_based: 0, europe_based: 0, south_indian: 1, tamil_cinema: 0, bollywood: 0, hollywood: 0, cinema: 0, music: 0, sport: 0, cricket: 0, football: 0, politics: 1, party_founder: 0, science_tech: 1, tech_ceo: 0, born_after_1980: 0, film_director: 0, playback_singer: 0, head_of_state: 1, action_star: 0, oscar_nobel: 0 } },
+  { name: "C. V. Raman", desc: "Nobel Prize-winning Indian physicist", f: { alive: 0, male: 1, indian: 1, us_based: 0, europe_based: 0, south_indian: 1, tamil_cinema: 0, bollywood: 0, hollywood: 0, cinema: 0, music: 0, sport: 0, cricket: 0, football: 0, politics: 0, party_founder: 0, science_tech: 1, tech_ceo: 0, born_after_1980: 0, film_director: 0, playback_singer: 0, head_of_state: 0, action_star: 0, oscar_nobel: 1 } },
+  { name: "J. Jayalalithaa", desc: "Former Chief Minister of Tamil Nadu & actress", f: { alive: 0, male: 0, indian: 1, us_based: 0, europe_based: 0, south_indian: 1, tamil_cinema: 1, bollywood: 0, hollywood: 0, cinema: 1, music: 0, sport: 0, cricket: 0, football: 0, politics: 1, party_founder: 0, science_tech: 0, tech_ceo: 0, born_after_1980: 0, film_director: 0, playback_singer: 0, head_of_state: 0, action_star: 0, oscar_nobel: 0 } },
+  { name: "M. S. Dhoni", desc: "World Cup-winning Indian cricket captain & CSK icon", f: { alive: 1, male: 1, indian: 1, us_based: 0, europe_based: 0, south_indian: 0, tamil_cinema: 0, bollywood: 0, hollywood: 0, cinema: 0, music: 0, sport: 1, cricket: 1, football: 0, politics: 0, party_founder: 0, science_tech: 0, tech_ceo: 0, born_after_1980: 1, film_director: 0, playback_singer: 0, head_of_state: 0, action_star: 0, oscar_nobel: 0 } },
+  { name: "Sachin Tendulkar", desc: "Indian cricket legend (Master Blaster)", f: { alive: 1, male: 1, indian: 1, us_based: 0, europe_based: 0, south_indian: 0, tamil_cinema: 0, bollywood: 0, hollywood: 0, cinema: 0, music: 0, sport: 1, cricket: 1, football: 0, politics: 1, party_founder: 0, science_tech: 0, tech_ceo: 0, born_after_1980: 0, film_director: 0, playback_singer: 0, head_of_state: 0, action_star: 0, oscar_nobel: 0 } },
+  { name: "Virat Kohli", desc: "Modern Indian cricket batting superstar", f: { alive: 1, male: 1, indian: 1, us_based: 0, europe_based: 0, south_indian: 0, tamil_cinema: 0, bollywood: 0, hollywood: 0, cinema: 0, music: 0, sport: 1, cricket: 1, football: 0, politics: 0, party_founder: 0, science_tech: 0, tech_ceo: 0, born_after_1980: 1, film_director: 0, playback_singer: 0, head_of_state: 0, action_star: 0, oscar_nobel: 0 } },
+  { name: "P. V. Sindhu", desc: "Olympic medal-winning Indian badminton player", f: { alive: 1, male: 0, indian: 1, us_based: 0, europe_based: 0, south_indian: 1, tamil_cinema: 0, bollywood: 0, hollywood: 0, cinema: 0, music: 0, sport: 1, cricket: 0, football: 0, politics: 0, party_founder: 0, science_tech: 0, tech_ceo: 0, born_after_1980: 1, film_director: 0, playback_singer: 0, head_of_state: 0, action_star: 0, oscar_nobel: 0 } },
+  { name: "Shah Rukh Khan", desc: "Bollywood superstar (King Khan)", f: { alive: 1, male: 1, indian: 1, us_based: 0, europe_based: 0, south_indian: 0, tamil_cinema: 0, bollywood: 1, hollywood: 0, cinema: 1, music: 0, sport: 0, cricket: 0, football: 0, politics: 0, party_founder: 0, science_tech: 0, tech_ceo: 0, born_after_1980: 0, film_director: 0, playback_singer: 0, head_of_state: 0, action_star: 0, oscar_nobel: 0 } },
+  { name: "Amitabh Bachchan", desc: "Legendary Bollywood actor", f: { alive: 1, male: 1, indian: 1, us_based: 0, europe_based: 0, south_indian: 0, tamil_cinema: 0, bollywood: 1, hollywood: 0, cinema: 1, music: 0, sport: 0, cricket: 0, football: 0, politics: 1, party_founder: 0, science_tech: 0, tech_ceo: 0, born_after_1980: 0, film_director: 0, playback_singer: 0, head_of_state: 0, action_star: 0, oscar_nobel: 0 } },
+  { name: "Deepika Padukone", desc: "Indian film actress & global icon", f: { alive: 1, male: 0, indian: 1, us_based: 0, europe_based: 0, south_indian: 1, tamil_cinema: 0, bollywood: 1, hollywood: 1, cinema: 1, music: 0, sport: 0, cricket: 0, football: 0, politics: 0, party_founder: 0, science_tech: 0, tech_ceo: 0, born_after_1980: 1, film_director: 0, playback_singer: 0, head_of_state: 0, action_star: 0, oscar_nobel: 0 } },
+  { name: "Narendra Modi", desc: "Prime Minister of India", f: { alive: 1, male: 1, indian: 1, us_based: 0, europe_based: 0, south_indian: 0, tamil_cinema: 0, bollywood: 0, hollywood: 0, cinema: 0, music: 0, sport: 0, cricket: 0, football: 0, politics: 1, party_founder: 0, science_tech: 0, tech_ceo: 0, born_after_1980: 0, film_director: 0, playback_singer: 0, head_of_state: 1, action_star: 0, oscar_nobel: 0 } },
+  { name: "Mahatma Gandhi", desc: "Leader of the Indian independence movement", f: { alive: 0, male: 1, indian: 1, us_based: 0, europe_based: 0, south_indian: 0, tamil_cinema: 0, bollywood: 0, hollywood: 0, cinema: 0, music: 0, sport: 0, cricket: 0, football: 0, politics: 1, party_founder: 0, science_tech: 0, tech_ceo: 0, born_after_1980: 0, film_director: 0, playback_singer: 0, head_of_state: 0, action_star: 0, oscar_nobel: 0 } },
+  { name: "Sundar Pichai", desc: "Indian-born CEO of Google & Alphabet", f: { alive: 1, male: 1, indian: 1, us_based: 1, europe_based: 0, south_indian: 1, tamil_cinema: 0, bollywood: 0, hollywood: 0, cinema: 0, music: 0, sport: 0, cricket: 0, football: 0, politics: 0, party_founder: 0, science_tech: 1, tech_ceo: 1, born_after_1980: 0, film_director: 0, playback_singer: 0, head_of_state: 0, action_star: 0, oscar_nobel: 0 } },
+
+  // NON-INDIAN — US BASED
+  { name: "Elon Musk", desc: "Tech entrepreneur (Tesla, SpaceX, X)", f: { alive: 1, male: 1, indian: 0, us_based: 1, europe_based: 0, south_indian: 0, tamil_cinema: 0, bollywood: 0, hollywood: 0, cinema: 0, music: 0, sport: 0, cricket: 0, football: 0, politics: 0, party_founder: 0, science_tech: 1, tech_ceo: 1, born_after_1980: 0, film_director: 0, playback_singer: 0, head_of_state: 0, action_star: 0, oscar_nobel: 0 } },
+  { name: "Bill Gates", desc: "Co-founder of Microsoft & philanthropist", f: { alive: 1, male: 1, indian: 0, us_based: 1, europe_based: 0, south_indian: 0, tamil_cinema: 0, bollywood: 0, hollywood: 0, cinema: 0, music: 0, sport: 0, cricket: 0, football: 0, politics: 0, party_founder: 0, science_tech: 1, tech_ceo: 1, born_after_1980: 0, film_director: 0, playback_singer: 0, head_of_state: 0, action_star: 0, oscar_nobel: 0 } },
+  { name: "Steve Jobs", desc: "Co-founder of Apple & Pixar", f: { alive: 0, male: 1, indian: 0, us_based: 1, europe_based: 0, south_indian: 0, tamil_cinema: 0, bollywood: 0, hollywood: 0, cinema: 0, music: 0, sport: 0, cricket: 0, football: 0, politics: 0, party_founder: 0, science_tech: 1, tech_ceo: 1, born_after_1980: 0, film_director: 0, playback_singer: 0, head_of_state: 0, action_star: 0, oscar_nobel: 0 } },
+  { name: "Mark Zuckerberg", desc: "Co-founder & CEO of Meta (Facebook)", f: { alive: 1, male: 1, indian: 0, us_based: 1, europe_based: 0, south_indian: 0, tamil_cinema: 0, bollywood: 0, hollywood: 0, cinema: 0, music: 0, sport: 0, cricket: 0, football: 0, politics: 0, party_founder: 0, science_tech: 1, tech_ceo: 1, born_after_1980: 1, film_director: 0, playback_singer: 0, head_of_state: 0, action_star: 0, oscar_nobel: 0 } },
+  { name: "Barack Obama", desc: "44th President of the United States", f: { alive: 1, male: 1, indian: 0, us_based: 1, europe_based: 0, south_indian: 0, tamil_cinema: 0, bollywood: 0, hollywood: 0, cinema: 0, music: 0, sport: 0, cricket: 0, football: 0, politics: 1, party_founder: 0, science_tech: 0, tech_ceo: 0, born_after_1980: 0, film_director: 0, playback_singer: 0, head_of_state: 1, action_star: 0, oscar_nobel: 1 } },
+  { name: "Donald Trump", desc: "45th & 47th President of the United States", f: { alive: 1, male: 1, indian: 0, us_based: 1, europe_based: 0, south_indian: 0, tamil_cinema: 0, bollywood: 0, hollywood: 0, cinema: 0, music: 0, sport: 0, cricket: 0, football: 0, politics: 1, party_founder: 0, science_tech: 0, tech_ceo: 0, born_after_1980: 0, film_director: 0, playback_singer: 0, head_of_state: 1, action_star: 0, oscar_nobel: 0 } },
+  { name: "Abraham Lincoln", desc: "16th President of the United States", f: { alive: 0, male: 1, indian: 0, us_based: 1, europe_based: 0, south_indian: 0, tamil_cinema: 0, bollywood: 0, hollywood: 0, cinema: 0, music: 0, sport: 0, cricket: 0, football: 0, politics: 1, party_founder: 0, science_tech: 0, tech_ceo: 0, born_after_1980: 0, film_director: 0, playback_singer: 0, head_of_state: 1, action_star: 0, oscar_nobel: 0 } },
+  { name: "Leonardo DiCaprio", desc: "Oscar-winning Hollywood actor", f: { alive: 1, male: 1, indian: 0, us_based: 1, europe_based: 0, south_indian: 0, tamil_cinema: 0, bollywood: 0, hollywood: 1, cinema: 1, music: 0, sport: 0, cricket: 0, football: 0, politics: 0, party_founder: 0, science_tech: 0, tech_ceo: 0, born_after_1980: 0, film_director: 0, playback_singer: 0, head_of_state: 0, action_star: 0, oscar_nobel: 1 } },
+  { name: "Tom Cruise", desc: "Hollywood action superstar (Mission: Impossible)", f: { alive: 1, male: 1, indian: 0, us_based: 1, europe_based: 0, south_indian: 0, tamil_cinema: 0, bollywood: 0, hollywood: 1, cinema: 1, music: 0, sport: 0, cricket: 0, football: 0, politics: 0, party_founder: 0, science_tech: 0, tech_ceo: 0, born_after_1980: 0, film_director: 0, playback_singer: 0, head_of_state: 0, action_star: 1, oscar_nobel: 0 } },
+  { name: "Taylor Swift", desc: "American singer-songwriter & pop icon", f: { alive: 1, male: 0, indian: 0, us_based: 1, europe_based: 0, south_indian: 0, tamil_cinema: 0, bollywood: 0, hollywood: 0, cinema: 0, music: 1, sport: 0, cricket: 0, football: 0, politics: 0, party_founder: 0, science_tech: 0, tech_ceo: 0, born_after_1980: 1, film_director: 0, playback_singer: 0, head_of_state: 0, action_star: 0, oscar_nobel: 0 } },
+  { name: "Michael Jackson", desc: "American singer & King of Pop", f: { alive: 0, male: 1, indian: 0, us_based: 1, europe_based: 0, south_indian: 0, tamil_cinema: 0, bollywood: 0, hollywood: 0, cinema: 0, music: 1, sport: 0, cricket: 0, football: 0, politics: 0, party_founder: 0, science_tech: 0, tech_ceo: 0, born_after_1980: 0, film_director: 0, playback_singer: 0, head_of_state: 0, action_star: 0, oscar_nobel: 0 } },
+  { name: "Michael Jordan", desc: "American NBA basketball legend", f: { alive: 1, male: 1, indian: 0, us_based: 1, europe_based: 0, south_indian: 0, tamil_cinema: 0, bollywood: 0, hollywood: 0, cinema: 0, music: 0, sport: 1, cricket: 0, football: 0, politics: 0, party_founder: 0, science_tech: 0, tech_ceo: 0, born_after_1980: 0, film_director: 0, playback_singer: 0, head_of_state: 0, action_star: 0, oscar_nobel: 0 } },
+  { name: "Serena Williams", desc: "American tennis Grand Slam champion", f: { alive: 1, male: 0, indian: 0, us_based: 1, europe_based: 0, south_indian: 0, tamil_cinema: 0, bollywood: 0, hollywood: 0, cinema: 0, music: 0, sport: 1, cricket: 0, football: 0, politics: 0, party_founder: 0, science_tech: 0, tech_ceo: 0, born_after_1980: 1, film_director: 0, playback_singer: 0, head_of_state: 0, action_star: 0, oscar_nobel: 0 } },
+
+  // NON-INDIAN — EUROPE & REST OF WORLD
+  { name: "Albert Einstein", desc: "Theoretical physicist who developed relativity", f: { alive: 0, male: 1, indian: 0, us_based: 1, europe_based: 1, south_indian: 0, tamil_cinema: 0, bollywood: 0, hollywood: 0, cinema: 0, music: 0, sport: 0, cricket: 0, football: 0, politics: 0, party_founder: 0, science_tech: 1, tech_ceo: 0, born_after_1980: 0, film_director: 0, playback_singer: 0, head_of_state: 0, action_star: 0, oscar_nobel: 1 } },
+  { name: "Isaac Newton", desc: "English mathematician & physicist (laws of motion)", f: { alive: 0, male: 1, indian: 0, us_based: 0, europe_based: 1, south_indian: 0, tamil_cinema: 0, bollywood: 0, hollywood: 0, cinema: 0, music: 0, sport: 0, cricket: 0, football: 0, politics: 0, party_founder: 0, science_tech: 1, tech_ceo: 0, born_after_1980: 0, film_director: 0, playback_singer: 0, head_of_state: 0, action_star: 0, oscar_nobel: 0 } },
+  { name: "Cristiano Ronaldo", desc: "Portuguese football superstar", f: { alive: 1, male: 1, indian: 0, us_based: 0, europe_based: 1, south_indian: 0, tamil_cinema: 0, bollywood: 0, hollywood: 0, cinema: 0, music: 0, sport: 1, cricket: 0, football: 1, politics: 0, party_founder: 0, science_tech: 0, tech_ceo: 0, born_after_1980: 1, film_director: 0, playback_singer: 0, head_of_state: 0, action_star: 0, oscar_nobel: 0 } },
+  { name: "Lionel Messi", desc: "Argentine World Cup-winning footballer", f: { alive: 1, male: 1, indian: 0, us_based: 1, europe_based: 1, south_indian: 0, tamil_cinema: 0, bollywood: 0, hollywood: 0, cinema: 0, music: 0, sport: 1, cricket: 0, football: 1, politics: 0, party_founder: 0, science_tech: 0, tech_ceo: 0, born_after_1980: 1, film_director: 0, playback_singer: 0, head_of_state: 0, action_star: 0, oscar_nobel: 0 } },
+  { name: "Usain Bolt", desc: "Jamaican Olympic sprint legend", f: { alive: 1, male: 1, indian: 0, us_based: 0, europe_based: 0, south_indian: 0, tamil_cinema: 0, bollywood: 0, hollywood: 0, cinema: 0, music: 0, sport: 1, cricket: 0, football: 0, politics: 0, party_founder: 0, science_tech: 0, tech_ceo: 0, born_after_1980: 1, film_director: 0, playback_singer: 0, head_of_state: 0, action_star: 0, oscar_nobel: 0 } },
+  { name: "Queen Elizabeth II", desc: "Longest-reigning British monarch", f: { alive: 0, male: 0, indian: 0, us_based: 0, europe_based: 1, south_indian: 0, tamil_cinema: 0, bollywood: 0, hollywood: 0, cinema: 0, music: 0, sport: 0, cricket: 0, football: 0, politics: 1, party_founder: 0, science_tech: 0, tech_ceo: 0, born_after_1980: 0, film_director: 0, playback_singer: 0, head_of_state: 1, action_star: 0, oscar_nobel: 0 } },
+  { name: "Nelson Mandela", desc: "Anti-apartheid leader & former South African President", f: { alive: 0, male: 1, indian: 0, us_based: 0, europe_based: 0, south_indian: 0, tamil_cinema: 0, bollywood: 0, hollywood: 0, cinema: 0, music: 0, sport: 0, cricket: 0, football: 0, politics: 1, party_founder: 0, science_tech: 0, tech_ceo: 0, born_after_1980: 0, film_director: 0, playback_singer: 0, head_of_state: 1, action_star: 0, oscar_nobel: 1 } }
 ];
 
 const QUESTIONS = [
-  {
-    key: "indian",
-    label: "Indian origin",
-    text: "Is this person Indian or of Indian origin?",
-    requires: {},
-    onNoSetFalse: ["south_indian", "tamil_cinema", "bollywood", "playback_singer"]
-  },
-  {
-    key: "alive",
-    label: "Alive",
-    text: "Is this person currently alive?",
-    requires: {},
-    onNoSetFalse: ["born_after_1980", "tech_biz"]
-  },
-  {
-    key: "male",
-    label: "Male",
-    text: "Is this person male?",
-    requires: {}
-  },
-  {
-    key: "cinema",
-    label: "Cinema/Acting",
-    text: "Are they primarily famous for films, acting, or directing?",
-    requires: {},
-    onNoSetFalse: ["tamil_cinema", "bollywood", "hollywood", "film_director"]
-  },
-  {
-    key: "sport",
-    label: "Sports",
-    text: "Are they famous for sports or athletics?",
-    requires: {},
-    onNoSetFalse: ["cricket", "football", "olympic_medalist", "world_cup_winner"]
-  },
-  {
-    key: "politics",
-    label: "Politics/Leadership",
-    text: "Have they been involved in politics, governance, or national leadership?",
-    requires: {},
-    onNoSetFalse: ["party_founder", "head_of_state"]
-  },
-  {
-    key: "music",
-    label: "Music",
-    text: "Are they famous for music, singing, or composing?",
-    requires: {}
-  },
-  {
-    key: "science",
-    label: "Science/Tech",
-    text: "Are they known for science, engineering, space, or technology?",
-    requires: {},
-    onNoSetFalse: ["tech_biz"]
-  },
-  // BRANCHED FOLLOW-UP QUESTIONS
-  {
-    key: "south_indian",
-    label: "South Indian roots",
-    text: "Do they have strong roots or a major career in South India?",
-    requires: { indian: true },
-    onNoSetFalse: ["tamil_cinema"]
-  },
-  {
-    key: "tamil_cinema",
-    label: "Tamil Cinema",
-    text: "Are they predominantly known for their work in Tamil cinema (Kollywood)?",
-    requires: { indian: true, cinema: true, south_indian: true }
-  },
-  {
-    key: "bollywood",
-    label: "Bollywood",
-    text: "Have they starred in or composed for major Hindi (Bollywood) films?",
-    requires: { indian: true, cinema: true }
-  },
-  {
-    key: "film_director",
-    label: "Film Director",
-    text: "Have they directed feature films?",
-    requires: { cinema: true }
-  },
-  {
-    key: "playback_singer",
-    label: "Playback Singer",
-    text: "Have they sung playback songs in Indian films?",
-    requires: { indian: true, cinema: true }
-  },
-  {
-    key: "hollywood",
-    label: "Hollywood",
-    text: "Are they famous for acting in Hollywood films?",
-    requires: { cinema: true }
-  },
-  {
-    key: "party_founder",
-    label: "Founded Political Party",
-    text: "Did they found their own political party?",
-    requires: { politics: true }
-  },
-  {
-    key: "head_of_state",
-    label: "President / PM / Monarch",
-    text: "Have they served as a President, Prime Minister, or Monarch?",
-    requires: { politics: true }
-  },
-  {
-    key: "cricket",
-    label: "Cricket",
-    text: "Are they famous for playing cricket?",
-    requires: { sport: true }
-  },
-  {
-    key: "football",
-    label: "Football",
-    text: "Are they famous for playing professional football (soccer)?",
-    requires: { sport: true }
-  },
-  {
-    key: "olympic_medalist",
-    label: "Olympic Medalist",
-    text: "Have they won an Olympic medal?",
-    requires: { sport: true }
-  },
-  {
-    key: "world_cup_winner",
-    label: "World Cup Winner",
-    text: "Have they won a Cricket or FIFA World Cup?",
-    requires: { sport: true }
-  },
-  {
-    key: "tech_biz",
-    label: "Tech CEO/Founder",
-    text: "Are they famous as a billionaire tech founder or major technology CEO?",
-    requires: { science: true, alive: true }
-  },
-  {
-    key: "us_europe",
-    label: "US / Europe base",
-    text: "Are they from (or primarily based in) the United States or Europe?",
-    requires: { indian: false }
-  },
-  {
-    key: "born_after_1980",
-    label: "Born 1980+",
-    text: "Were they born in or after 1980?",
-    requires: { alive: true }
-  },
-  {
-    key: "awards",
-    label: "Top Global/National Honor",
-    text: "Have they won a top honor like an Oscar, Nobel Prize, Bharat Ratna, National Award, World Cup, or Ballon d'Or?",
-    requires: {}
-  }
+  // STAGE 1: BROAD DEMOGRAPHICS & GEOGRAPHY
+  { key: "indian", branch: "Origin", label: "Indian origin", text: "Is this person Indian or of Indian origin?", requires: {}, onNoSetFalse: ["south_indian", "tamil_cinema", "bollywood", "playback_singer"] },
+  { key: "us_based", branch: "Geography", label: "US-based", text: "Are they American or primarily based in the United States?", requires: {} },
+  { key: "europe_based", branch: "Geography", label: "Europe-based", text: "Are they European or primarily based in Europe?", requires: { us_based: false } },
+  { key: "alive", branch: "Era", label: "Alive", text: "Is this person currently alive?", requires: {}, onNoSetFalse: ["born_after_1980"] },
+  { key: "male", branch: "Demographics", label: "Male", text: "Is this person male?", requires: {} },
+
+  // STAGE 2: PRIMARY DOMAIN
+  { key: "cinema", branch: "Domain", label: "Cinema/Acting", text: "Are they primarily famous for films, acting, or directing?", requires: {}, onNoSetFalse: ["tamil_cinema", "bollywood", "hollywood", "film_director", "action_star"] },
+  { key: "sport", branch: "Domain", label: "Sports", text: "Are they famous for sports or athletics?", requires: {}, onNoSetFalse: ["cricket", "football"] },
+  { key: "politics", branch: "Domain", label: "Politics/Leadership", text: "Have they been involved in politics, governance, or national leadership?", requires: {}, onNoSetFalse: ["party_founder", "head_of_state"] },
+  { key: "music", branch: "Domain", label: "Music", text: "Are they famous for music, singing, or composing?", requires: {} },
+  { key: "science_tech", branch: "Domain", label: "Science/Tech", text: "Are they known for science, engineering, space, or technology?", requires: {}, onNoSetFalse: ["tech_ceo"] },
+
+  // STAGE 3: DYNAMIC BRANCHES (ONLY ASKED WHEN PARENT CONTEXT IS TRUE)
+  { key: "south_indian", branch: "Indian Region", label: "South Indian roots", text: "Do they have strong roots or a major career in South India?", requires: { indian: true }, onNoSetFalse: ["tamil_cinema"] },
+  { key: "tamil_cinema", branch: "Kollywood Branch", label: "Tamil Cinema", text: "Are they predominantly known for their work in Tamil cinema (Kollywood)?", requires: { indian: true, cinema: true, south_indian: true } },
+  { key: "bollywood", branch: "Bollywood Branch", label: "Bollywood", text: "Have they starred in or composed for major Hindi (Bollywood) films?", requires: { indian: true, cinema: true } },
+  { key: "hollywood", branch: "Hollywood Branch", label: "Hollywood", text: "Are they famous for acting in Hollywood films?", requires: { cinema: true } },
+  { key: "film_director", branch: "Cinema Role", label: "Film Director", text: "Have they directed feature films?", requires: { cinema: true } },
+  { key: "action_star", branch: "Cinema Style", label: "Action Superstar", text: "Are they especially famous as a high-octane action hero or stunt star?", requires: { cinema: true } },
+  { key: "playback_singer", branch: "Indian Music", label: "Playback Singer", text: "Have they sung playback songs in Indian films?", requires: { indian: true, cinema: true } },
+
+  { key: "party_founder", branch: "Politics Branch", label: "Founded Party", text: "Did they found their own political party?", requires: { politics: true } },
+  { key: "head_of_state", branch: "Politics Branch", label: "President / PM / Monarch", text: "Have they served as a President, Prime Minister, or Monarch?", requires: { politics: true } },
+
+  { key: "cricket", branch: "Sports Branch", label: "Cricket", text: "Are they famous for playing cricket?", requires: { sport: true } },
+  { key: "football", branch: "Sports Branch", label: "Football", text: "Are they famous for playing professional football (soccer)?", requires: { sport: true } },
+
+  { key: "tech_ceo", branch: "Tech Branch", label: "Tech Founder / CEO", text: "Are they famous as a tech founder or major technology CEO (Apple, Microsoft, Google, Tesla, Meta)?", requires: { science_tech: true } },
+  { key: "born_after_1980", branch: "Generation", label: "Born 1980+", text: "Were they born in or after 1980?", requires: { alive: true } },
+  { key: "oscar_nobel", branch: "Honors", label: "Oscar / Nobel Winner", text: "Have they won an Academy Award (Oscar) or a Nobel Prize?", requires: {} }
 ];
 
 let pool = [];
@@ -437,7 +371,7 @@ function showScreen(id) {
 }
 
 function initGame(dataset) {
-  pool = dataset.map(p => ({ ...p, weight: 1.0, exactMatches: 0, exactContradictions: 0 }));
+  pool = dataset.map(p => ({ ...p, weight: 1.0, eliminated: false }));
   history = [];
   askedKeys = new Set();
   rejectedNames = new Set();
@@ -446,6 +380,26 @@ function initGame(dataset) {
   currentGuess = null;
   showScreen('screen-game');
   nextStep();
+}
+
+// HARD FILTERING ON FIRM YES/NO + SOFT SCORING ON PROBABLY YES/NO
+function applyAnswer(key, answer) {
+  if (answer === 0) return;
+  pool.forEach(p => {
+    const val = p.f[key];
+    if (val === undefined) return;
+    if (answer === 1.0) {
+      if (val !== 1) p.eliminated = true;
+      else p.weight *= 2.5;
+    } else if (answer === -1.0) {
+      if (val !== 0) p.eliminated = true;
+      else p.weight *= 2.5;
+    } else if (answer === 0.5) {
+      p.weight *= (val === 1 ? 1.8 : 0.45);
+    } else if (answer === -0.5) {
+      p.weight *= (val === 0 ? 1.8 : 0.45);
+    }
+  });
 }
 
 function recordAnswerFacts(question, answer) {
@@ -457,44 +411,17 @@ function recordAnswerFacts(question, answer) {
       question.onNoSetFalse.forEach(depKey => {
         knownFacts[depKey] = false;
         askedKeys.add(depKey);
-        updateWeights(depKey, -1.0);
+        if (answer === -1.0) applyAnswer(depKey, -1.0);
       });
     }
   }
 }
 
-function updateWeights(key, answer) {
-  if (answer === 0) return;
-  pool.forEach(p => {
-    const val = p.f[key];
-    if (val === undefined) return;
-    const expected = val === 1 ? 1 : -1;
-    const match = expected * answer;
-    if (match > 0) {
-      p.weight *= (1 + 2.5 * match);
-      if (Math.abs(answer) === 1) p.exactMatches += 1;
-    } else {
-      if (Math.abs(answer) === 1) {
-        // Strict filtering on firm Yes/No
-        p.weight *= 0.005;
-        p.exactContradictions += 1;
-      } else {
-        // Gentle penalty on Probably Yes/No
-        p.weight *= 0.35;
-      }
-    }
-  });
-}
-
-function getRankedCandidates() {
-  return [...pool]
-    .filter(p => !rejectedNames.has(p.name))
-    .sort((a, b) => {
-      if (a.exactContradictions !== b.exactContradictions) {
-        return a.exactContradictions - b.exactContradictions;
-      }
-      return b.weight - a.weight;
-    });
+function getActiveCandidates() {
+  const uneliminated = pool.filter(p => !p.eliminated && !rejectedNames.has(p.name));
+  // Only fall back to eliminated pool if user contradicted every single entry in database
+  const list = uneliminated.length > 0 ? uneliminated : pool.filter(p => !rejectedNames.has(p.name));
+  return list.sort((a, b) => b.weight - a.weight);
 }
 
 function isQuestionEligible(q) {
@@ -507,44 +434,29 @@ function isQuestionEligible(q) {
   return true;
 }
 
-// Pick the question that best splits the remaining exact-matching candidates
-function pickBestQuestion(ranked) {
+// Dynamically pick the question with maximum information gain on the CURRENT active subset
+function pickBestQuestion(active) {
   const eligible = QUESTIONS.filter(isQuestionEligible);
   if (eligible.length === 0) return null;
-
-  // Focus on candidates that have zero firm contradictions so far
-  let activeSet = ranked.filter(p => p.exactContradictions === 0);
-  if (activeSet.length === 0) {
-    activeSet = ranked.slice(0, 5);
-  }
-  const totalActiveWeight = activeSet.reduce((sum, p) => sum + p.weight, 0) || 1;
 
   let bestQ = null;
   let bestScore = -1;
 
   for (const q of eligible) {
-    let yesWeight = 0;
-    let noWeight = 0;
     let yesCount = 0;
     let noCount = 0;
-
-    for (const p of activeSet) {
-      if (p.f[q.key] === 1) {
-        yesWeight += p.weight;
-        yesCount++;
-      } else if (p.f[q.key] === 0) {
-        noWeight += p.weight;
-        noCount++;
-      }
+    for (const p of active) {
+      if (p.f[q.key] === 1) yesCount++;
+      else if (p.f[q.key] === 0) noCount++;
     }
-
-    // Must actually divide the remaining candidates (at least 1 Yes and 1 No)
+    // Critical: If a question doesn't split the currently remaining people (e.g. 0 Yes or 0 No), NEVER ask it!
     if (yesCount === 0 || noCount === 0) continue;
 
-    const knownWeight = yesWeight + noWeight;
-    const pYes = yesWeight / knownWeight;
-    const balance = 1 - Math.abs(0.5 - pYes) * 2; // 1.0 when split is 50/50
-    const coverage = knownWeight / totalActiveWeight;
+    // Shannon-style split balance: peaks when yesCount === noCount
+    const total = yesCount + noCount;
+    const pYes = yesCount / total;
+    const balance = 1 - Math.abs(0.5 - pYes) * 2;
+    const coverage = total / active.length;
     const score = balance * coverage;
 
     if (score > bestScore) {
@@ -556,69 +468,66 @@ function pickBestQuestion(ranked) {
   return bestQ;
 }
 
-function renderContextPills() {
-  const container = document.getElementById('context-pills');
-  container.innerHTML = '';
+function renderUI(active, qCount) {
+  document.getElementById('q-num').textContent = qCount;
+  document.getElementById('pool-count').textContent = active.length;
+  document.getElementById('pool-badge').textContent = active.length + " remaining";
+  document.getElementById('btn-back').style.visibility = history.length > 0 ? 'visible' : 'hidden';
+
+  // Render deduction pills
+  const pillBox = document.getElementById('context-pills');
+  pillBox.innerHTML = '';
   for (const [k, v] of Object.entries(knownFacts)) {
     const qObj = QUESTIONS.find(q => q.key === k);
     if (!qObj) continue;
     const pill = document.createElement('span');
     pill.className = 'pill';
     pill.textContent = (v ? '✓ ' : '✕ ') + qObj.label;
-    container.appendChild(pill);
+    pillBox.appendChild(pill);
+  }
+
+  // Show live transparency of remaining candidates (proves Newton/Gandhi/Raman are gone!)
+  const preview = document.getElementById('pool-preview');
+  if (active.length <= 8) {
+    preview.textContent = active.map(p => p.name).join(" · ");
+  } else {
+    preview.textContent = active.slice(0, 6).map(p => p.name).join(" · ") + " + " + (active.length - 6) + " more";
   }
 }
 
 function nextStep() {
-  const ranked = getRankedCandidates();
-  if (ranked.length === 0) {
-    endGame("You Stumped Me!", "I couldn't find a match in my current memory. Try again!");
+  const active = getActiveCandidates();
+  if (active.length === 0) {
+    endGame("You Stumped Me!", "No one left in my database matches all those clues.");
     return;
   }
 
-  const exactPool = ranked.filter(p => p.exactContradictions === 0);
-  const displayPoolSize = exactPool.length > 0 ? exactPool.length : ranked.length;
-  const totalWeight = (exactPool.length > 0 ? exactPool : ranked).reduce((s, p) => s + p.weight, 0);
-  const top = ranked[0];
-  const confidence = Math.min(99, Math.round((top.weight / totalWeight) * 100));
   const qCount = history.length + 1;
+  renderUI(active, qCount);
 
-  document.getElementById('q-num').textContent = qCount;
-  document.getElementById('pool-count').textContent = displayPoolSize;
-  document.getElementById('top-conf').textContent = confidence + "%";
-  document.getElementById('btn-back').style.visibility = history.length > 0 ? 'visible' : 'hidden';
-  renderContextPills();
+  const nextQ = pickBestQuestion(active);
 
-  const nextQ = pickBestQuestion(ranked);
-
-  // PATIENT GUESSING RULE:
-  // Do NOT guess prematurely! Keep asking until:
-  // 1) Narrowed down to 1 exact candidate (after at least 5 questions), OR
-  // 2) No further discriminating questions exist to separate the remaining candidates, OR
-  // 3) Reached Question 20.
-  const narrowedToOne = (displayPoolSize === 1 && qCount > 5);
-  const outOfSeparatingQuestions = !nextQ;
-  const hitMaxQuestions = qCount > 20;
-
-  if (narrowedToOne || outOfSeparatingQuestions || hitMaxQuestions) {
-    makeGuess(top);
+  // Only guess when narrowed down to 1 candidate OR no separating questions exist OR Question 20 reached
+  if (active.length === 1 || !nextQ || qCount > 20) {
+    makeGuess(active[0]);
     return;
   }
 
   currentQuestion = nextQ;
+  document.getElementById('q-branch-tag').textContent = currentQuestion.branch + " · Dynamic Split";
   document.getElementById('question-text').textContent = currentQuestion.text;
 }
 
 function submitAnswer(answer) {
   if (!currentQuestion) return;
   history.push({
-    state: pool.map(p => ({ weight: p.weight, exactMatches: p.exactMatches, exactContradictions: p.exactContradictions })),
+    state: pool.map(p => ({ weight: p.weight, eliminated: p.eliminated })),
     asked: new Set(askedKeys),
     rejected: new Set(rejectedNames),
     facts: { ...knownFacts }
   });
   askedKeys.add(currentQuestion.key);
-  updateWeights(currentQuestion.key, answer);
+  applyAnswer(currentQuestion.key, answer);
   recordAnswerFacts(currentQuestion, answer);
   nextStep();
 }
@@ -628,8 +537,7 @@ function goBack() {
   const prev = history.pop();
   pool.forEach((p, i) => {
     p.weight = prev.state[i].weight;
-    p.exactMatches = prev.state[i].exactMatches;
-    p.exactContradictions = prev.state[i].exactContradictions;
+    p.eliminated = prev.state[i].eliminated;
   });
   askedKeys = prev.asked;
   rejectedNames = prev.rejected;
@@ -699,6 +607,7 @@ async function loadLiveWikidata() {
       const occ = (row.occLabel?.value || "").toLowerCase();
       const birthYear = row.birth?.value ? parseInt(row.birth.value.slice(0, 4)) : 1970;
       const isIndian = country.includes("india") ? 1 : 0;
+      const isUS = country.includes("united states") ? 1 : 0;
       const isActor = occ.includes("actor") ? 1 : 0;
 
       if (!map.has(name)) {
@@ -709,19 +618,20 @@ async function loadLiveWikidata() {
             alive: row.death ? 0 : 1,
             male: gender.includes("female") ? 0 : 1,
             indian: isIndian,
+            us_based: isUS,
+            europe_based: (!isUS && (country.includes("united kingdom") || country.includes("france") || country.includes("germany") || country.includes("italy") || country.includes("spain"))) ? 1 : 0,
             south_indian: 0,
             tamil_cinema: 0,
             bollywood: (isIndian && isActor) ? 1 : 0,
-            hollywood: (!isIndian && isActor && country.includes("united states")) ? 1 : 0,
+            hollywood: (isUS && isActor) ? 1 : 0,
             cinema: isActor,
             politics: occ.includes("politician") ? 1 : 0,
             sport: occ.includes("football") || occ.includes("cricket") || occ.includes("athlete") ? 1 : 0,
             cricket: occ.includes("cricket") ? 1 : 0,
             football: occ.includes("football") ? 1 : 0,
             music: occ.includes("singer") || occ.includes("musician") ? 1 : 0,
-            science: occ.includes("scientist") ? 1 : 0,
-            tech_biz: 0,
-            us_europe: (country.includes("united states") || country.includes("united kingdom") || country.includes("france") || country.includes("germany")) ? 1 : 0,
+            science_tech: occ.includes("scientist") ? 1 : 0,
+            tech_ceo: 0,
             born_after_1980: birthYear >= 1980 ? 1 : 0
           }
         });
