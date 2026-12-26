@@ -3,7 +3,10 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>The Grandmaster — Yaar Manasula Yaaru</title>
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
+<title>The Grandmaster v3 — Yaar Manasula Yaaru</title>
 <style>
   :root {
     --bg: #0b1120;
@@ -163,9 +166,9 @@
 
 <div class="container">
   <header>
-    <div class="badge">Yaar Manasula Yaaru · Adaptive AI</div>
+    <div class="badge">Yaar Manasula Yaaru · Adaptive Engine v3.0</div>
     <h1>THE GRANDMASTER</h1>
-    <p class="subtitle">Think of any famous real person. Every question adapts dynamically to your previous answers.</p>
+    <p class="subtitle">Think of any famous real person. Every question evolves strictly from your previous answers.</p>
   </header>
 
   <!-- START SCREEN -->
@@ -182,7 +185,7 @@
   <div id="screen-game" class="screen">
     <div class="stats-bar">
       <span>QUESTION <strong id="q-num">1</strong> / 20</span>
-      <span>Active Pool: <strong id="pool-count">—</strong> · Confidence: <strong id="top-conf">—</strong></span>
+      <span>Viable: <strong id="pool-count">—</strong> · Confidence: <strong id="top-conf">—</strong></span>
     </div>
     <div class="context-pills" id="context-pills"></div>
     <div class="question-box" id="question-text">Thinking...</div>
@@ -221,10 +224,9 @@
   </div>
 </div>
 
-<footer>THE GRANDMASTER · YAAR MANASULA YAARU EDITION</footer>
+<footer>THE GRANDMASTER · YAAR MANASULA YAARU · ENGINE v3.0</footer>
 
 <script>
-// Rich attribute dictionary covering Indian, Tamil, and Global personalities
 const STARTER_PEOPLE = [
   { name: "Rajinikanth", desc: "Superstar of Indian & Tamil cinema", f: { alive: 1, male: 1, indian: 1, south_indian: 1, tamil_cinema: 1, bollywood: 0, hollywood: 0, cinema: 1, music: 0, sport: 0, cricket: 0, football: 0, politics: 0, science: 0, tech_biz: 0, us_europe: 0, born_after_1980: 0, awards: 1 } },
   { name: "Kamal Haasan", desc: "Veteran Indian actor, filmmaker & MNM founder", f: { alive: 1, male: 1, indian: 1, south_indian: 1, tamil_cinema: 1, bollywood: 1, hollywood: 0, cinema: 1, music: 0, sport: 0, cricket: 0, football: 0, politics: 1, science: 0, tech_biz: 0, us_europe: 0, born_after_1980: 0, awards: 1 } },
@@ -265,7 +267,6 @@ const STARTER_PEOPLE = [
   { name: "Nelson Mandela", desc: "Anti-apartheid leader & former South African President", f: { alive: 0, male: 1, indian: 0, south_indian: 0, tamil_cinema: 0, bollywood: 0, hollywood: 0, cinema: 0, music: 0, sport: 0, cricket: 0, football: 0, politics: 1, science: 0, tech_biz: 0, us_europe: 0, born_after_1980: 0, awards: 1 } }
 ];
 
-// Each question declares explicit prerequisites (requires) and auto-entailed attributes (impliesFalseWhenNo / impliesTrueWhenYes)
 const QUESTIONS = [
   {
     key: "indian",
@@ -319,7 +320,6 @@ const QUESTIONS = [
     requires: {},
     onNoSetFalse: ["tech_biz"]
   },
-  // CONDITIONAL / EVOLVING QUESTIONS (Only unlocked when parent context is confirmed!)
   {
     key: "south_indian",
     label: "South Indian roots",
@@ -387,7 +387,7 @@ let pool = [];
 let history = [];
 let askedKeys = new Set();
 let rejectedNames = new Set();
-let knownFacts = {}; // Tracks confirmed user facts: { indian: true/false, cinema: true/false, ... }
+let knownFacts = {};
 let currentQuestion = null;
 let currentGuess = null;
 
@@ -408,7 +408,6 @@ function initGame(dataset) {
   nextStep();
 }
 
-// Record logical deductions so irrelevant branches are immediately pruned
 function recordAnswerFacts(question, answer) {
   if (answer >= 0.5) {
     knownFacts[question.key] = true;
@@ -418,13 +417,12 @@ function recordAnswerFacts(question, answer) {
       question.onNoSetFalse.forEach(depKey => {
         knownFacts[depKey] = false;
         askedKeys.add(depKey);
-        updateWeights(depKey, -1.0); // Cascade "No" to child attributes
+        updateWeights(depKey, -1.0);
       });
     }
   }
 }
 
-// Strong Bayesian update that decisively separates matching vs non-matching candidates
 function updateWeights(key, answer) {
   if (answer === 0) return;
   pool.forEach(p => {
@@ -433,10 +431,8 @@ function updateWeights(key, answer) {
     const expected = val === 1 ? 1 : -1;
     const match = expected * answer;
     if (match > 0) {
-      // Reward match
       p.weight *= (1 + 3.0 * match);
     } else {
-      // Penalize contradiction strongly on firm Yes/No, moderately on Probably
       const penalty = Math.abs(answer) === 1 ? 0.04 : 0.35;
       p.weight *= penalty;
     }
@@ -449,24 +445,20 @@ function getRankedCandidates() {
     .sort((a, b) => b.weight - a.weight);
 }
 
-// Check if all prerequisite conditions for a question are satisfied by knownFacts
 function isQuestionEligible(q) {
   if (askedKeys.has(q.key)) return false;
-  if (!q.requires) return true;
-  for (const [reqKey, reqVal] of Object.entries(q.requires)) {
-    if (knownFacts[reqKey] !== reqVal) {
-      return false; // Prerequisite not confirmed yet (or contradicted)
+  if (q.requires) {
+    for (const [reqKey, reqVal] of Object.entries(q.requires)) {
+      if (knownFacts[reqKey] !== reqVal) return false;
     }
   }
   return true;
 }
 
-// Pick the highest information-gain question ONLY among eligible, contextually valid questions
 function pickBestQuestion(ranked) {
   const eligible = QUESTIONS.filter(isQuestionEligible);
   if (eligible.length === 0) return null;
 
-  // Focus split calculation on the top viable candidates (within 10% of the leader's weight)
   const topWeight = ranked[0]?.weight || 1;
   const viable = ranked.filter(p => p.weight >= topWeight * 0.08);
   const totalViableWeight = viable.reduce((sum, p) => sum + p.weight, 0) || 1;
@@ -481,12 +473,11 @@ function pickBestQuestion(ranked) {
       if (p.f[q.key] === 1) yesWeight += p.weight;
       else if (p.f[q.key] === 0) noWeight += p.weight;
     }
-    // Skip questions that don't actually separate the remaining viable candidates!
     if (yesWeight === 0 || noWeight === 0) continue;
 
     const knownWeight = yesWeight + noWeight;
     const pYes = yesWeight / knownWeight;
-    const balance = 1 - Math.abs(0.5 - pYes) * 2; // 1.0 at exact 50/50 split
+    const balance = 1 - Math.abs(0.5 - pYes) * 2;
     const coverage = knownWeight / totalViableWeight;
     const score = balance * coverage;
 
@@ -533,7 +524,6 @@ function nextStep() {
 
   const nextQ = pickBestQuestion(ranked);
 
-  // Guess immediately if narrowed down to 1 clear leader, high confidence, or no discriminating questions remain
   if (viableCount === 1 || (qCount > 3 && confidence >= 72) || !nextQ || qCount > 20) {
     makeGuess(top);
     return;
